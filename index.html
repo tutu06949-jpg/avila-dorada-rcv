@@ -52,11 +52,29 @@
       width: 680px;
       height: 680px;
       transform: translate(-50%, -50%);
-      background: url('logo-izq.png') no-repeat center center;
+      background: var(--marca-logo-url, url('logo-izq.png')) no-repeat center center;
       background-size: contain;
       opacity: 0.12;
       pointer-events: none;
       z-index: 0;
+    }
+    .tarifas-watermark-box {
+      position: relative;
+      overflow: hidden;
+    }
+    .tarifas-watermark-box::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--marca-logo-url, url('logo-izq.png')) no-repeat center center;
+      background-size: 320px auto;
+      opacity: 0.08;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .tarifas-content {
+      position: relative;
+      z-index: 1;
     }
   </style>
 </head>
@@ -67,8 +85,7 @@
     <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-12 h-12 rounded-xl bg-white/10 border border-amber-400/60 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
-          <img src="logo-izq.png" alt="Logo" class="w-full h-full object-contain p-1" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-          <span style="display:none;" class="w-full h-full items-center justify-center text-amber-400 font-extrabold text-xl">AD</span>
+          <img src="logo-izq.png" alt="Logo" class="marca-logo-img w-full h-full object-contain p-1" onerror="this.style.display='none';" />
         </div>
         <div>
           <h1 class="brand-title text-xl sm:text-2xl font-black uppercase">SEGUROS ÁVILA DORADA</h1>
@@ -76,12 +93,15 @@
         </div>
       </div>
 
-      <nav class="flex gap-1.5 bg-slate-900/70 p-1 rounded-xl border border-slate-700">
+      <nav class="flex flex-wrap gap-1.5 bg-slate-900/70 p-1 rounded-xl border border-slate-700">
         <button onclick="switchTab('emitir')" id="tab-emitir" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 text-slate-950 transition">
           Emitir RCV
         </button>
         <button onclick="switchTab('verificar')" id="tab-verificar" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition">
           Verificar QR / Placa
+        </button>
+        <button onclick="switchTab('tarifas')" id="tab-tarifas" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition">
+          Tarifas Ley
         </button>
         <button onclick="switchTab('admin')" id="tab-admin" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition">
           Admin
@@ -103,48 +123,88 @@
         </div>
 
         <form id="policyForm" class="space-y-6">
-          <!-- PLANES Y PRECIOS CON DESGLOSE TCR -->
+          <!-- PLANES Y PRECIOS CON DESGLOSE TCR (SEGÚN TARIFAS ESTABLECIDAS) -->
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">1. Selecciona el Tipo de Vehículo y Cobertura Anual</label>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="planCards">
               <label class="cursor-pointer border-2 border-amber-500 bg-amber-50/50 rounded-xl p-3.5 transition plan-option">
-                <input type="radio" name="plan" value="MOTO|10|Motocicleta|550,00 TCR|720,00 TCR|5,00|5,00|10,00" class="hidden" checked>
+                <input type="radio" name="plan" value="MOTO|10|Motocicleta|2.000,00 TCR|2.505,00 TCR|5,00|5,00|10,00" class="hidden" checked>
                 <div class="flex justify-between items-start">
                   <span class="font-bold text-slate-900 text-sm">Motocicleta</span>
                   <span class="text-lg font-extrabold text-amber-600">$10</span>
                 </div>
-                <p class="text-[11px] text-slate-600 mt-1">Cosas: 550 TCR • Personas: 720 TCR</p>
-                <p class="text-[11px] text-slate-400">Vigencia 1 Año • Nacional</p>
+                <p class="text-[11px] text-slate-600 mt-1">Cosas: 2.000€ • Personas: 2.505€</p>
+                <p class="text-[11px] text-slate-400">Motos • Motocicleta</p>
               </label>
 
               <label class="cursor-pointer border-2 border-slate-200 hover:border-amber-400 rounded-xl p-3.5 transition plan-option">
-                <input type="radio" name="plan" value="PARTICULAR|14|Vehículo Particular|1.553,00 TCR|1.717,00 TCR|7,00|7,00|14,00" class="hidden">
+                <input type="radio" name="plan" value="MOTOCARRO|13|Moto Carro hasta 750 kg|1.874,00 TCR|2.505,00 TCR|6,50|6,50|13,00" class="hidden">
                 <div class="flex justify-between items-start">
-                  <span class="font-bold text-slate-900 text-sm">Vehículo Particular</span>
+                  <span class="font-bold text-slate-900 text-sm">Moto Carro hasta 750 kg</span>
+                  <span class="text-lg font-extrabold text-amber-600">$13</span>
+                </div>
+                <p class="text-[11px] text-slate-600 mt-1">Cosas: 1.874€ • Personas: 2.505€</p>
+                <p class="text-[11px] text-slate-400">Motos • Hasta 750 kg</p>
+              </label>
+
+              <label class="cursor-pointer border-2 border-slate-200 hover:border-amber-400 rounded-xl p-3.5 transition plan-option">
+                <input type="radio" name="plan" value="PARTICULAR_800|14|Vehículos Particulares - Hasta 800kg|2.000,00 TCR|2.505,00 TCR|7,00|7,00|14,00" class="hidden">
+                <div class="flex justify-between items-start">
+                  <span class="font-bold text-slate-900 text-sm">Particular Hasta 800kg</span>
                   <span class="text-lg font-extrabold text-amber-600">$14</span>
                 </div>
-                <p class="text-[11px] text-slate-600 mt-1">Cosas: 1.553 TCR • Personas: 1.717 TCR</p>
-                <p class="text-[11px] text-slate-400">Sedán, Hatchback, SUV, Paseo</p>
+                <p class="text-[11px] text-slate-600 mt-1">Cosas: 2.000€ • Personas: 2.505€</p>
+                <p class="text-[11px] text-slate-400">Vehículos Particulares</p>
               </label>
 
               <label class="cursor-pointer border-2 border-slate-200 hover:border-amber-400 rounded-xl p-3.5 transition plan-option">
-                <input type="radio" name="plan" value="CARGA|17|Vehículos de Carga|2.640,00 TCR|2.891,00 TCR|8,50|8,50|17,00" class="hidden">
+                <input type="radio" name="plan" value="PARTICULAR_MAS800|17|Vehículos Particulares - Más de 800kg|2.000,00 TCR|2.505,00 TCR|8,50|8,50|17,00" class="hidden">
                 <div class="flex justify-between items-start">
-                  <span class="font-bold text-slate-900 text-sm">Vehículos de Carga</span>
+                  <span class="font-bold text-slate-900 text-sm">Particular Más de 800kg</span>
                   <span class="text-lg font-extrabold text-amber-600">$17</span>
                 </div>
-                <p class="text-[11px] text-slate-600 mt-1">Cosas: 2.640 TCR • Personas: 2.891 TCR</p>
-                <p class="text-[11px] text-slate-400">Pick-Up, Camiones 350/750</p>
+                <p class="text-[11px] text-slate-600 mt-1">Cosas: 2.000€ • Personas: 2.505€</p>
+                <p class="text-[11px] text-slate-400">Vehículos Particulares</p>
               </label>
 
               <label class="cursor-pointer border-2 border-slate-200 hover:border-amber-400 rounded-xl p-3.5 transition plan-option">
-                <input type="radio" name="plan" value="PESADOS|20|Gandolas / Lowboys / Pesados|3.437,00 TCR|3.816,00 TCR|10,00|10,00|20,00" class="hidden">
+                <input type="radio" name="plan" value="CARGA_2TM|17|Vehículos de Carga - Hasta 2 TM De Cap|1.877,00 TCR|2.505,00 TCR|8,50|8,50|17,00" class="hidden">
                 <div class="flex justify-between items-start">
-                  <span class="font-bold text-slate-900 text-sm">Gandolas / Lowboys</span>
+                  <span class="font-bold text-slate-900 text-sm">Carga Hasta 2 TM</span>
+                  <span class="text-lg font-extrabold text-amber-600">$17</span>
+                </div>
+                <p class="text-[11px] text-slate-600 mt-1">Cosas: 1.877€ • Personas: 2.505€</p>
+                <p class="text-[11px] text-slate-400">Vehículos de Carga</p>
+              </label>
+
+              <label class="cursor-pointer border-2 border-slate-200 hover:border-amber-400 rounded-xl p-3.5 transition plan-option">
+                <input type="radio" name="plan" value="CARGA_5TM|20|Vehículos de Carga - Más de 2 y hasta 5 TM Cap|2.192,00 TCR|3.315,00 TCR|10,00|10,00|20,00" class="hidden">
+                <div class="flex justify-between items-start">
+                  <span class="font-bold text-slate-900 text-sm">Carga +2 y hasta 5 TM</span>
                   <span class="text-lg font-extrabold text-amber-600">$20</span>
                 </div>
-                <p class="text-[11px] text-slate-600 mt-1">Cosas: 3.437 TCR • Personas: 3.816 TCR</p>
-                <p class="text-[11px] text-slate-400">Gandolas, Lowboys, Pesados</p>
+                <p class="text-[11px] text-slate-600 mt-1">Cosas: 2.192€ • Personas: 3.315€</p>
+                <p class="text-[11px] text-slate-400">Vehículos de Carga</p>
+              </label>
+
+              <label class="cursor-pointer border-2 border-slate-200 hover:border-amber-400 rounded-xl p-3.5 transition plan-option">
+                <input type="radio" name="plan" value="BUS_URBANO|25|Minibús y Autobús - Urbanos / Sub-urbanos|1.502,00 TCR|2.817,00 TCR|12,50|12,50|25,00" class="hidden">
+                <div class="flex justify-between items-start">
+                  <span class="font-bold text-slate-900 text-sm">Minibús/Autobús Urbano</span>
+                  <span class="text-lg font-extrabold text-amber-600">$25</span>
+                </div>
+                <p class="text-[11px] text-slate-600 mt-1">Cosas: 1.502€ • Personas: 2.817€</p>
+                <p class="text-[11px] text-slate-400">Urbanos y Sub-urbanos</p>
+              </label>
+
+              <label class="cursor-pointer border-2 border-slate-200 hover:border-amber-400 rounded-xl p-3.5 transition plan-option">
+                <input type="radio" name="plan" value="BUS_INTERURBANO|30|Minibús y Autobús - Interurbanos|2.505,00 TCR|2.754,00 TCR|15,00|15,00|30,00" class="hidden">
+                <div class="flex justify-between items-start">
+                  <span class="font-bold text-slate-900 text-sm">Minibús/Autobús Interurbano</span>
+                  <span class="text-lg font-extrabold text-amber-600">$30</span>
+                </div>
+                <p class="text-[11px] text-slate-600 mt-1">Cosas: 2.505€ • Personas: 2.754€</p>
+                <p class="text-[11px] text-slate-400">Interurbanos</p>
               </label>
             </div>
           </div>
@@ -290,11 +350,11 @@
         <div class="border-b border-slate-100 pb-4 mb-5">
           <span class="inline-block px-2.5 py-1 text-xs font-bold bg-emerald-100 text-emerald-800 rounded-full mb-2">CONSULTA PÚBLICA EN TIEMPO REAL</span>
           <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Verificación Oficial de Póliza RCV</h2>
-          <p class="text-sm text-slate-500 mt-1">Consulta la validez en la nube ingresando el número de contrato o la placa del vehículo.</p>
+          <p class="text-sm text-slate-500 mt-1">Consulta la validez en la nube ingresando el número de contrato (ej. 510), contrato completo o la placa del vehículo.</p>
         </div>
 
         <form id="searchForm" class="flex flex-col sm:flex-row gap-3">
-          <input type="text" id="searchInput" required placeholder="Ej: AB123CD o PÓLIZA-VIRT-CONTRATO-500" class="flex-1 uppercase rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold focus:outline-none focus:border-amber-500" />
+          <input type="text" id="searchInput" required placeholder="Ej: 510, AB123CD o PÓLIZA-VIRT-CONTRATO-510" class="flex-1 uppercase rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold focus:outline-none focus:border-amber-500" />
           <button type="submit" class="gold-btn text-white font-bold px-6 py-3 rounded-xl shadow-sm transition">
             Consultar en la Nube
           </button>
@@ -304,7 +364,186 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: PANEL ADMIN ==================== -->
+    <!-- ==================== TAB 3: TARIFAS SEGÚN LA LEY ==================== -->
+    <section id="view-tarifas" class="hidden space-y-6">
+      <div class="tarifas-watermark-box bg-white/95 rounded-2xl shadow-md border-2 border-amber-500/50 p-5 sm:p-7">
+        <div class="tarifas-content space-y-6">
+          <!-- ENCABEZADO ÚNICO -->
+          <div class="gold-gradient text-white rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 border border-amber-400/40">
+            <div class="flex items-center gap-3">
+              <img src="logo-izq.png" alt="Seguros Ávila Dorada" class="marca-logo-img w-12 h-12 object-contain bg-white/10 rounded-lg p-1 border border-amber-400/50" onerror="this.style.display='none'" />
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-amber-300">SEGUROS ÁVILA DORADA</p>
+                <h2 class="text-xl sm:text-2xl font-black tracking-wide text-white">TARIFAS SEGÚN LA LEY</h2>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950">TARIFAS ESTABLECIDAS POR LEY</span>
+          </div>
+
+          <!-- MOTOS -->
+          <div class="space-y-2">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-900 border-l-4 border-amber-500 pl-2.5">Motos</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-900 text-amber-300">
+                    <th class="py-2.5 px-3 font-bold">CLASE</th>
+                    <th class="py-2.5 px-3 font-bold">GRUPO</th>
+                    <th class="py-2.5 px-3 font-bold text-center">SUMAS ASEGURADAS TCR - COSAS</th>
+                    <th class="py-2.5 px-3 font-bold text-center">SUMAS ASEGURADAS TCR - PERSONAS</th>
+                    <th class="py-2.5 px-3 font-bold text-right">PRIMAS</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white/90">
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold text-slate-800">Motos</td>
+                    <td class="py-2.5 px-3 text-slate-700">Motocicleta</td>
+                    <td class="py-2.5 px-3 text-center font-medium">2.000€</td>
+                    <td class="py-2.5 px-3 text-center font-medium">2.505€</td>
+                    <td class="py-2.5 px-3 text-right font-extrabold text-amber-700">10$</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold text-slate-800">Motos</td>
+                    <td class="py-2.5 px-3 text-slate-700">Moto Carro hasta 750 kg</td>
+                    <td class="py-2.5 px-3 text-center font-medium">1.874€</td>
+                    <td class="py-2.5 px-3 text-center font-medium">2.505€</td>
+                    <td class="py-2.5 px-3 text-right font-extrabold text-amber-700">13$</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- VEHÍCULOS PARTICULARES -->
+          <div class="space-y-2">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-900 border-l-4 border-amber-500 pl-2.5">Vehículos Particulares</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-900 text-amber-300">
+                    <th class="py-2.5 px-3 font-bold">CLASE</th>
+                    <th class="py-2.5 px-3 font-bold">GRUPO</th>
+                    <th class="py-2.5 px-3 font-bold text-center">SUMAS ASEGURADAS TCR - COSAS</th>
+                    <th class="py-2.5 px-3 font-bold text-center">SUMAS ASEGURADAS TCR - PERSONAS</th>
+                    <th class="py-2.5 px-3 font-bold text-right">PRIMAS</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white/90">
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold text-slate-800">Vehículos Particulares</td>
+                    <td class="py-2.5 px-3 text-slate-700">Hasta 800kg</td>
+                    <td class="py-2.5 px-3 text-center font-medium">2.000€</td>
+                    <td class="py-2.5 px-3 text-center font-medium">2.505€</td>
+                    <td class="py-2.5 px-3 text-right font-extrabold text-amber-700">14$</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold text-slate-800">Vehículos Particulares</td>
+                    <td class="py-2.5 px-3 text-slate-700">Más de 800kg</td>
+                    <td class="py-2.5 px-3 text-center font-medium">2.000€</td>
+                    <td class="py-2.5 px-3 text-center font-medium">2.505€</td>
+                    <td class="py-2.5 px-3 text-right font-extrabold text-amber-700">17$</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- VEHÍCULOS DE CARGA -->
+          <div class="space-y-2">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-900 border-l-4 border-amber-500 pl-2.5">Vehículos de Carga</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-900 text-amber-300">
+                    <th class="py-2.5 px-3 font-bold">CLASE</th>
+                    <th class="py-2.5 px-3 font-bold">GRUPO</th>
+                    <th class="py-2.5 px-3 font-bold text-center">SUMAS ASEGURADAS TCR - COSAS</th>
+                    <th class="py-2.5 px-3 font-bold text-center">SUMAS ASEGURADAS TCR - PERSONAS</th>
+                    <th class="py-2.5 px-3 font-bold text-right">PRIMAS</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white/90">
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold text-slate-800">Vehículos de Carga</td>
+                    <td class="py-2.5 px-3 text-slate-700">Hasta 2 TM De Cap</td>
+                    <td class="py-2.5 px-3 text-center font-medium">1.877€</td>
+                    <td class="py-2.5 px-3 text-center font-medium">2.505€</td>
+                    <td class="py-2.5 px-3 text-right font-extrabold text-amber-700">17$</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold text-slate-800">Vehículos de Carga</td>
+                    <td class="py-2.5 px-3 text-slate-700">Más de 2 y hasta 5 TM Cap</td>
+                    <td class="py-2.5 px-3 text-center font-medium">2.192€</td>
+                    <td class="py-2.5 px-3 text-center font-medium">3.315€</td>
+                    <td class="py-2.5 px-3 text-right font-extrabold text-amber-700">20$</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- MINIBÚS Y AUTOBÚS -->
+          <div class="space-y-2">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-900 border-l-4 border-amber-500 pl-2.5">Minibús y Autobús</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-900 text-amber-300">
+                    <th class="py-2.5 px-3 font-bold">CLASE</th>
+                    <th class="py-2.5 px-3 font-bold">GRUPO</th>
+                    <th class="py-2.5 px-3 font-bold text-center">SUMAS ASEGURADAS TCR - COSAS</th>
+                    <th class="py-2.5 px-3 font-bold text-center">SUMAS ASEGURADAS TCR - PERSONAS</th>
+                    <th class="py-2.5 px-3 font-bold text-right">PRIMAS</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white/90">
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold text-slate-800">Minibús y Autobús</td>
+                    <td class="py-2.5 px-3 text-slate-700">Urbanos</td>
+                    <td class="py-2.5 px-3 text-center font-medium">1.502€</td>
+                    <td class="py-2.5 px-3 text-center font-medium">2.817€</td>
+                    <td class="py-2.5 px-3 text-right font-extrabold text-amber-700">25$</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold text-slate-800">Minibús y Autobús</td>
+                    <td class="py-2.5 px-3 text-slate-700">Sub-urbanos</td>
+                    <td class="py-2.5 px-3 text-center font-medium">1.502€</td>
+                    <td class="py-2.5 px-3 text-center font-medium">2.817€</td>
+                    <td class="py-2.5 px-3 text-right font-extrabold text-amber-700">25$</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold text-slate-800">Minibús y Autobús</td>
+                    <td class="py-2.5 px-3 text-slate-700">Interurbanos</td>
+                    <td class="py-2.5 px-3 text-center font-medium">2.505€</td>
+                    <td class="py-2.5 px-3 text-center font-medium">2.754€</td>
+                    <td class="py-2.5 px-3 text-right font-extrabold text-amber-700">30$</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- PIE DE PÁGINA DE TARIFAS -->
+          <div class="bg-slate-900 text-slate-200 rounded-xl p-4 sm:p-5 space-y-2.5 border border-amber-500/30">
+            <p class="text-xs sm:text-sm font-extrabold text-amber-400 tracking-wide">
+              GACETA OFICIAL EXTRAORDINARIA N° 6835 DEL 13 DE SEPTIEMBRE DEL 2024
+            </p>
+            <div class="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm pt-1 border-t border-slate-700/80">
+              <a href="https://segurosaviladorada.com" target="_blank" rel="noopener noreferrer" class="font-semibold text-amber-300 hover:underline">
+                https://segurosaviladorada.com
+              </a>
+              <span class="font-bold text-white">0412 4310782</span>
+              <div class="flex items-center gap-3 font-semibold text-slate-200">
+                <span title="Instagram">📷 Instagram</span>
+                <span title="WhatsApp">💬 WhatsApp</span>
+                <span title="Facebook">👍 Facebook</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+<!-- ==================== TAB 4: PANEL ADMIN ==================== -->
     <section id="view-admin" class="hidden space-y-6">
       <div id="adminLoginBox" class="max-w-md mx-auto bg-white/95 rounded-2xl shadow-sm border border-slate-200 p-6">
         <h2 class="text-lg font-extrabold text-slate-900 mb-1">Acceso de Administrador</h2>
@@ -317,7 +556,7 @@
         </form>
       </div>
 
-      <div id="adminDashboard" class="hidden bg-white/95 rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-5">
+      <div id="adminDashboard" class="hidden bg-white/95 rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
             <h2 class="text-xl font-extrabold text-slate-900">Control de Pólizas en la Nube</h2>
@@ -330,6 +569,29 @@
             <button onclick="cerrarSesionAdmin()" class="px-3.5 py-2 bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold rounded-xl text-xs transition">
               Salir
             </button>
+          </div>
+        </div>
+
+        <!-- CONFIGURAR IMAGEN / LOGO EN LA NUBE (VISIBLE EN TODOS LOS EQUIPOS) -->
+        <div class="bg-amber-50/80 border border-amber-300/80 rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Imagen / Logo Principal (Sincronizada en la Nube)</h3>
+              <p class="text-xs text-slate-600">Sube tu imagen desde este equipo y quedará visible en todos los teléfonos y computadoras.</p>
+            </div>
+            <button type="button" onclick="restaurarLogoPorDefecto()" class="px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold rounded-lg text-xs transition">
+              Usar logo-izq.png
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div class="w-16 h-16 rounded-xl bg-slate-900 border border-amber-400/50 flex items-center justify-center overflow-hidden shrink-0">
+              <img src="logo-izq.png" alt="Vista previa logo" class="marca-logo-img w-full h-full object-contain p-1" onerror="this.style.display='none';" />
+            </div>
+            <div class="flex-1 space-y-1.5">
+              <input type="file" id="logoFileInput" accept="image/*" class="block w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-600 file:text-white hover:file:bg-amber-500 cursor-pointer" />
+              <p id="logoUploadStatus" class="text-[11px] font-semibold text-slate-600"></p>
+            </div>
           </div>
         </div>
 
@@ -387,10 +649,104 @@
     const CORRELATIVO_INICIAL = 500;
 
     let polizaActual = null;
+    let logoPersonalizadoDataUrl = null;
+
+    // ==================== LOGO EDITABLE SINCRONIZADO EN FIREBASE ====================
+    function aplicarLogoEnPagina(srcLogo) {
+      const rutaEfectiva = srcLogo || "logo-izq.png";
+      document.documentElement.style.setProperty('--marca-logo-url', `url("${rutaEfectiva}")`);
+      document.querySelectorAll('.marca-logo-img').forEach(img => {
+        img.style.display = '';
+        img.src = rutaEfectiva;
+      });
+    }
+
+    async function cargarLogoDesdeNube() {
+      try {
+        const snap = await getDoc(doc(db, "config", "marca"));
+        if (snap.exists() && snap.data().logoDataUrl) {
+          logoPersonalizadoDataUrl = snap.data().logoDataUrl;
+          aplicarLogoEnPagina(logoPersonalizadoDataUrl);
+        } else {
+          aplicarLogoEnPagina("logo-izq.png");
+        }
+      } catch (e) {
+        aplicarLogoEnPagina("logo-izq.png");
+      }
+    }
+
+    function comprimirImagenAWebp(file, maxSize = 260, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > h && w > maxSize) {
+              h = Math.round((h * maxSize) / w);
+              w = maxSize;
+            } else if (h >= w && h > maxSize) {
+              w = Math.round((w * maxSize) / h);
+              h = maxSize;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w || 120;
+            canvas.height = h || 120;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/webp', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('logoFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      const statusEl = document.getElementById('logoUploadStatus');
+      if (!file) return;
+
+      statusEl.textContent = "Subiendo imagen a la nube...";
+      try {
+        const dataUrl = await comprimirImagenAWebp(file, 260, 0.75);
+        await setDoc(doc(db, "config", "marca"), {
+          logoDataUrl: dataUrl,
+          actualizadoEn: serverTimestamp()
+        }, { merge: true });
+        logoPersonalizadoDataUrl = dataUrl;
+        aplicarLogoEnPagina(dataUrl);
+        statusEl.textContent = "Imagen guardada y visible en todos los equipos.";
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "No se pudo guardar la imagen en la nube. Intenta con otra imagen más ligera.";
+      }
+    });
+
+    window.restaurarLogoPorDefecto = async function() {
+      const statusEl = document.getElementById('logoUploadStatus');
+      statusEl.textContent = "Restaurando logo-izq.png...";
+      try {
+        await setDoc(doc(db, "config", "marca"), {
+          logoDataUrl: "",
+          actualizadoEn: serverTimestamp()
+        }, { merge: true });
+        logoPersonalizadoDataUrl = null;
+        aplicarLogoEnPagina("logo-izq.png");
+        document.getElementById('logoFileInput').value = "";
+        statusEl.textContent = "Restaurado a logo-izq.png.";
+      } catch (err) {
+        statusEl.textContent = "No se pudo restaurar en la nube.";
+      }
+    };
 
     // ==================== NAVEGACIÓN ====================
     window.switchTab = function(tab) {
-      ['emitir', 'verificar', 'admin'].forEach(t => {
+      ['emitir', 'verificar', 'tarifas', 'admin'].forEach(t => {
         document.getElementById(`view-${t}`).classList.add('hidden');
         const btn = document.getElementById(`tab-${t}`);
         btn.classList.remove('bg-amber-500', 'text-slate-950');
@@ -441,6 +797,10 @@
     // ==================== CARGAR IMÁGENES DIRECTAS ====================
     function cargarImagenLocal(ruta) {
       return new Promise((resolve) => {
+        if (ruta === "logo-izq.png" && logoPersonalizadoDataUrl) {
+          resolve(logoPersonalizadoDataUrl);
+          return;
+        }
         const img = new Image();
         img.crossOrigin = "Anonymous";
         img.onload = () => {
@@ -933,7 +1293,7 @@
       }
     };
 
-    // ==================== VERIFICACIÓN PÚBLICA EN FIRESTORE ====================
+    // ==================== VERIFICACIÓN PÚBLICA EN FIRESTORE (SOPORTA NÚMERO EJ: 510, CONTRATO O PLACA) ====================
     async function consultarPolizaEnNube(termino) {
       const container = document.getElementById('verifyResult');
       container.innerHTML = `<p class="text-sm text-slate-500">Consultando base de datos en la nube...</p>`;
@@ -942,10 +1302,33 @@
       let encontrada = null;
 
       try {
+        // 1) Búsqueda directa por ID de contrato
         const docSnap = await getDoc(doc(db, "polizas", limpio));
         if (docSnap.exists()) {
           encontrada = docSnap.data();
-        } else {
+        }
+
+        // 2) Si escribió solo dígitos (ej: 510), buscar contrato PÓLIZA-VIRT-CONTRATO-510 o campo numero == 510
+        if (!encontrada && /^\d+$/.test(limpio)) {
+          const numBuscado = Number(limpio);
+          const contratoPorNumero = `PÓLIZA-VIRT-CONTRATO-${numBuscado}`;
+          const snapByContrato = await getDoc(doc(db, "polizas", contratoPorNumero));
+          if (snapByContrato.exists()) {
+            encontrada = snapByContrato.data();
+          } else {
+            const qNum = query(collection(db, "polizas"), where("numero", "==", numBuscado));
+            const snapNum = await getDocs(qNum);
+            if (!snapNum.empty) {
+              let listaNum = [];
+              snapNum.forEach(d => listaNum.push(d.data()));
+              listaNum.sort((a, b) => (b.numero || 0) - (a.numero || 0));
+              encontrada = listaNum[0];
+            }
+          }
+        }
+
+        // 3) Búsqueda por placa
+        if (!encontrada) {
           const placaSinEspacios = limpio.replace(/\s+/g, '');
           const q = query(collection(db, "polizas"), where("placa", "==", placaSinEspacios));
           const querySnap = await getDocs(q);
@@ -960,7 +1343,7 @@
         if (!encontrada) {
           container.innerHTML = `
             <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm">
-              <strong>No se encontró ninguna póliza</strong> asociada a <strong>${limpio}</strong> en la base de datos. Verifica el número de contrato o placa.
+              <strong>No se encontró ninguna póliza</strong> asociada a <strong>${limpio}</strong> en la base de datos. Verifica el número, contrato o placa.
             </div>`;
           return;
         }
@@ -1130,6 +1513,8 @@
         alert("No se pudo quitar la póliza. Verifica los permisos en Firestore.");
       }
     };
+
+    cargarLogoDesdeNube();
   </script>
 </body>
 </html>
